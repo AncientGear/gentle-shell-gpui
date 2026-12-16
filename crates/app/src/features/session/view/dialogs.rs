@@ -170,7 +170,7 @@ impl SessionView {
                         Some(KeyAction::Answer(UiAnswer::Cancelled)),
                     ),
                 ];
-                let multi = options.iter().any(|o| checkbox_option(o).is_some());
+                let multi = options.iter().any(|o| questionnaire::checkbox(o).is_some());
                 let mut rows = v_flex().w_full().gap_0p5();
                 let mut actions = h_flex().gap_2().justify_end();
                 let mut primary_used = false;
@@ -180,7 +180,7 @@ impl SessionView {
                         this.answer_dialog(UiAnswer::Value(value.clone()), window, cx)
                     });
                     let selected = i == cursor;
-                    let checkbox = checkbox_option(option);
+                    let checkbox = questionnaire::checkbox(option);
                     if multi && checkbox.is_none() {
                         // `Done` and friends of a multi-select are actions, not rows.
                         let primary = !primary_used;
@@ -511,19 +511,6 @@ pub(super) fn checkbox_box(checked: bool) -> Div {
         })
 }
 
-/// `ask_user_question` multi-select rows: `[x] label` / `[ ] label`.
-fn checkbox_option(option: &str) -> Option<(bool, &str)> {
-    [
-        ("[x] ", true),
-        ("[X] ", true),
-        ("[ ] ", false),
-        ("☑ ", true),
-        ("☐ ", false),
-    ]
-    .into_iter()
-    .find_map(|(prefix, checked)| option.strip_prefix(prefix).map(|rest| (checked, rest)))
-}
-
 /// `Persona (current: gentleman)` → (`Persona`, `gentleman`).
 fn split_current(title: &str) -> (&str, Option<&str>) {
     if let Some(start) = title.rfind("(current: ")
@@ -539,7 +526,7 @@ fn split_current(title: &str) -> (&str, Option<&str>) {
 }
 
 fn option_matches(option: &str, current: &str) -> bool {
-    let option = checkbox_option(option)
+    let option = questionnaire::checkbox(option)
         .map_or(option, |(_, rest)| rest)
         .trim();
     option.eq_ignore_ascii_case(current)
@@ -551,7 +538,7 @@ fn option_matches(option: &str, current: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{checkbox_option, option_matches, split_current};
+    use super::{option_matches, split_current};
 
     #[test]
     fn dialog_titles_expose_the_current_value() {
@@ -563,12 +550,5 @@ mod tests {
         assert!(option_matches("gentleman", "gentleman"));
         assert!(option_matches("Gentleman — formal", "gentleman"));
         assert!(!option_matches("gentlemanly", "gentleman"));
-    }
-
-    #[test]
-    fn multi_select_options_are_checkboxes() {
-        assert_eq!(checkbox_option("[x] Rust"), Some((true, "Rust")));
-        assert_eq!(checkbox_option("[ ] Go"), Some((false, "Go")));
-        assert_eq!(checkbox_option("Done"), None);
     }
 }
