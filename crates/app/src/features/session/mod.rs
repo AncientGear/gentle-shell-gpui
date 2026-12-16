@@ -25,6 +25,7 @@ mod events;
 mod fork;
 pub mod input_style;
 mod lifecycle;
+pub mod questionnaire_review;
 
 // A UI test can keep a real session view without launching an RPC process.
 #[cfg(test)]
@@ -950,6 +951,9 @@ impl SessionView {
     /// (whose keys it reads), else the composer. Focusing it leaves what
     /// was typed in the dialog's field as it is.
     pub fn keyboard_target(&self, cx: &App) -> FocusHandle {
+        if self.extension.active_review().is_some() {
+            return self.focus_handle.clone();
+        }
         match self.extension.dialogs.front().map(|d| &d.method) {
             Some(UiMethod::Input { .. } | UiMethod::Editor { .. }) => {
                 self.dialog_input.read(cx).focus_handle(cx)

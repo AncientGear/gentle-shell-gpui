@@ -56,6 +56,26 @@ impl SessionView {
             return;
         }
         let key = event.keystroke.key.as_str();
+        if self.extension.active_review().is_some() {
+            let action = match key {
+                "enter" if !m.shift => Some(0),
+                "left" if !m.shift => Some(1),
+                "tab" if m.shift => Some(1),
+                _ => None,
+            };
+            match action {
+                Some(0) => {
+                    cx.stop_propagation();
+                    self.send_review(window, cx);
+                }
+                Some(1) => {
+                    cx.stop_propagation();
+                    self.change_last_answer(window, cx);
+                }
+                _ => {}
+            }
+            return;
+        }
         let cursor = self.dialog_cursor();
         let Some(dialog) = self.extension.dialogs.front() else {
             return;
@@ -97,6 +117,9 @@ impl SessionView {
     }
 
     pub(super) fn render_dialog(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if let Some(review) = self.extension.active_review() {
+            return Some(self.render_questionnaire_review(review, cx));
+        }
         let dialog = self.extension.dialogs.front()?;
         let cursor = self.dialog_cursor();
         let request = language::text(cx, "session.dialogs.extension_request");

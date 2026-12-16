@@ -1110,6 +1110,8 @@ impl SessionView {
             self.reset_conversation();
         }
         self.extension.dialogs.clear();
+        self.extension.review = None;
+        self.extension.answers = Default::default();
         self.apply_state(&snapshot["state"]);
         if let Some(messages) = messages {
             self.apply_messages(messages);
