@@ -12,7 +12,7 @@ use crate::shared::language;
 impl SettingsView {
     pub(super) fn questionnaire_review_section(&self, cx: &mut Context<Self>) -> Div {
         section(
-            IconName::MessageCircleQuestionMark,
+            IconName::ListTodo,
             language::text(cx, "settings.appearance.questionnaire_review.section"),
         )
         .child(setting(
